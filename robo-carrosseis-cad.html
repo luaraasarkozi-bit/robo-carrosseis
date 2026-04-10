@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Robô de Carrosséis — Método CAD</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #F7F4EE;
+    --ink: #1A1814;
+    --muted: #7A7670;
+    --border: #E2DDD6;
+    --con: #E8F4ED;
+    --con-text: #1A5C32;
+    --aut: #EEF2FB;
+    --aut-text: #1A3A7A;
+    --des: #FDF3E8;
+    --des-text: #7A3D0A;
+    --accent: #C9A96E;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--ink);
+    min-height: 100vh;
+  }
+
+  header {
+    padding: 48px 24px 32px;
+    text-align: center;
+    border-bottom: 1px solid var(--border);
+    max-width: 680px;
+    margin: 0 auto;
+  }
+  .logo-line {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .logo-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+  .logo-text {
+    font-family: 'Playfair Display', serif;
+    font-size: 13px;
+    letter-spacing: .15em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(28px, 5vw, 40px);
+    font-weight: 600;
+    line-height: 1.2;
+    margin-bottom: 12px;
+  }
+  h1 em { font-style: italic; color: var(--accent); }
+  .subtitle {
+    font-size: 15px;
+    color: var(--muted);
+    font-weight: 300;
+    line-height: 1.6;
+  }
+
+  .container {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 32px 24px 80px;
+  }
+
+  .tabs {
+    display: flex;
+    gap: 4px;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 4px;
+    margin-bottom: 24px;
+  }
+  .tab {
+    flex: 1;
+    padding: 9px;
+    font-size: 13px;
+    font-weight: 500;
+    border-radius: 9px;
+    border: none;
+    cursor: pointer;
+    transition: all .2s;
+    background: transparent;
+    color: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+  }
+  .tab.active {
+    background: var(--ink);
+    color: var(--cream);
+  }
+
+  .card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 12px;
+  }
+  .field-label {
+    font-size: 11px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+
+  .strategy-pills {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .pill {
+    padding: 7px 16px;
+    border-radius: 40px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    border: 1.5px solid transparent;
+    transition: all .15s;
+    user-select: none;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .pill-con { background: var(--con); color: var(--con-text); }
+  .pill-aut { background: var(--aut); color: var(--aut-text); }
+  .pill-des { background: var(--des); color: var(--des-text); }
+  .pill.selected { border-color: currentColor; }
+  .pill-hint {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 10px;
+    font-style: italic;
+  }
+
+  textarea, input {
+    width: 100%;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 14px;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--ink);
+    background: white;
+    resize: vertical;
+    line-height: 1.6;
+    transition: border-color .15s;
+  }
+  textarea:focus, input:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+  textarea { min-height: 80px; }
+
+  .btn-main {
+    width: 100%;
+    padding: 14px;
+    background: var(--ink);
+    color: var(--cream);
+    border: none;
+    border-radius: var(--radius);
+    font-size: 14px;
+    font-weight: 500;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    transition: all .2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .btn-main:hover { opacity: .85; }
+  .btn-main:disabled { opacity: .35; cursor: not-allowed; }
+  .btn-secondary {
+    width: 100%;
+    padding: 12px;
+    background: transparent;
+    color: var(--ink);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font-size: 14px;
+    font-weight: 500;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    transition: all .15s;
+  }
+  .btn-secondary:hover { background: var(--border); }
+
+  .loading {
+    display: none;
+    text-align: center;
+    padding: 32px 0;
+    color: var(--muted);
+    font-size: 14px;
+  }
+  .spinner {
+    width: 24px; height: 24px;
+    border: 2px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin .7s linear infinite;
+    margin: 0 auto 12px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .result { display: none; margin-top: 24px; }
+  .strat-tag {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 4px 14px;
+    border-radius: 40px;
+    margin-bottom: 16px;
+  }
+  .slide-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    margin-bottom: 8px;
+    animation: fadeUp .3s ease both;
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .slide-num {
+    font-size: 11px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    color: var(--accent);
+    margin-bottom: 6px;
+  }
+  .slide-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 1.35;
+    margin-bottom: 6px;
+  }
+  .slide-body {
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.7;
+  }
+
+  .actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 16px;
+    flex-wrap: wrap;
+  }
+  .btn-copy {
+    flex: 1;
+    min-width: 140px;
+    padding: 10px 16px;
+    background: transparent;
+    color: var(--ink);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font-size: 13px;
+    font-weight: 500;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    transition: all .15s;
+  }
+  .btn-copy:hover { background: var(--border); }
+
+  .idea-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 18px;
+    margin-bottom: 8px;
+    cursor: pointer;
+    transition: all .15s;
+  }
+  .idea-card:hover { border-color: var(--accent); }
+  .idea-card.selected { border-color: var(--ink); border-width: 1.5px; }
+  .idea-strat {
+    font-size: 11px;
+    font-weight: 500;
+    padding: 2px 10px;
+    border-radius: 40px;
+    display: inline-block;
+    margin-bottom: 6px;
+  }
+  .idea-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+  .idea-desc { font-size: 13px; color: var(--muted); line-height: 1.5; }
+
+  .divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 24px 0;
+  }
+
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  footer {
+    text-align: center;
+    padding: 24px;
+    font-size: 12px;
+    color: var(--muted);
+    border-top: 1px solid var(--border);
+    max-width: 680px;
+    margin: 0 auto;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-line">
+    <div class="logo-dot"></div>
+    <span class="logo-text">Método CAD</span>
+    <div class="logo-dot"></div>
+  </div>
+  <h1>Robô de <em>Carrosséis</em></h1>
+  <p class="subtitle">Crie carrosséis estratégicos com o Método CAD —<br>Conexão · Autoridade · Desejo</p>
+</header>
+
+<div class="container">
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('criar')">Criar carrossel</button>
+    <button class="tab" onclick="switchTab('ideias')">Buscar ideias</button>
+  </div>
+
+  <div id="panel-criar" class="panel active">
+    <div class="card">
+      <div class="field-label">Estratégia do post</div>
+      <div class="strategy-pills">
+        <span class="pill pill-con" id="p-con" onclick="selectStrat('conexao')">Conexão</span>
+        <span class="pill pill-aut" id="p-aut" onclick="selectStrat('autoridade')">Autoridade</span>
+        <span class="pill pill-des" id="p-des" onclick="selectStrat('desejo')">Desejo</span>
+      </div>
+      <div class="pill-hint" id="strat-hint">Escolha a intenção do carrossel antes de escrever o tema.</div>
+    </div>
+
+    <div class="card">
+      <div class="field-label">Tema ou ideia</div>
+      <textarea id="tema" placeholder="Ex: 'A vez que perdi um cliente por não saber me comunicar' ou 'Como organizo minha semana como social media'"></textarea>
+    </div>
+
+    <div class="card">
+      <div class="field-label">Nicho / contexto</div>
+      <textarea id="nicho" placeholder="Ex: social media para pequenos negócios, coach, loja de roupas..." style="min-height:60px"></textarea>
+    </div>
+
+    <div class="card">
+      <div class="field-label">Contexto extra (opcional)</div>
+      <textarea id="extra" placeholder="Tom de voz, público específico, produto que quer destacar..." style="min-height:60px"></textarea>
+    </div>
+
+    <button class="btn-main" id="btn-gerar" onclick="gerarCarrossel()">
+      Gerar carrossel com o Método CAD →
+    </button>
+
+    <div class="loading" id="load-criar">
+      <div class="spinner"></div>
+      Criando seu carrossel...
+    </div>
+
+    <div class="result" id="result-criar">
+      <div id="tag-criar"></div>
+      <div id="slides-criar"></div>
+      <div class="actions">
+        <button class="btn-copy" onclick="copiar('slides-criar', this)">Copiar todos os slides</button>
+      </div>
+      <hr class="divider">
+      <button class="btn-secondary" onclick="resetCriar()">Criar novo carrossel</button>
+    </div>
+  </div>
+
+  <div id="panel-ideias" class="panel">
+    <div class="card">
+      <div class="field-label">Nicho ou contexto</div>
+      <textarea id="nicho-ideias" placeholder="Ex: social media para pequenos negócios, coach de emagrecimento..." style="min-height:60px"></textarea>
+    </div>
+    <div class="card">
+      <div class="field-label">Sobre o que quer falar? (opcional)</div>
+      <textarea id="tema-ideias" placeholder="Ex: rotina, bastidores, erros que cometi, clientes..." style="min-height:60px"></textarea>
+    </div>
+    <button class="btn-main" id="btn-ideias" onclick="buscarIdeias()">
+      Buscar ideias de conteúdo →
+    </button>
+
+    <div class="loading" id="load-ideias">
+      <div class="spinner"></div>
+      Gerando ideias...
+    </div>
+
+    <div class="result" id="result-ideias">
+      <div class="field-label" style="margin-bottom:12px">Escolha uma ideia</div>
+      <div id="lista-ideias"></div>
+      <button class="btn-main" id="btn-usar" style="display:none;margin-top:8px" onclick="usarIdeia()">
+        Criar carrossel com essa ideia →
+      </button>
+      <hr class="divider">
+      <button class="btn-secondary" onclick="resetIdeias()">Buscar novas ideias</button>
+    </div>
+
+    <div class="loading" id="load-carrossel-ideia">
+      <div class="spinner"></div>
+      Criando o carrossel...
+    </div>
+
+    <div class="result" id="result-carrossel-ideia">
+      <div id="tag-ideia"></div>
+      <div id="slides-ideia"></div>
+      <div class="actions">
+        <button class="btn-copy" onclick="copiar('slides-ideia', this)">Copiar todos os slides</button>
+      </div>
+      <hr class="divider">
+      <button class="btn-secondary" onclick="resetIdeias()">Buscar novas ideias</button>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  Método CAD · Conexão · Autoridade · Desejo
+</footer>
+
+<script>
+let estratAtual = '';
+let ideiaAtual = null;
+let estratIdeia = '';
+
+const hints = {
+  conexao: 'Conexão: a pessoa vai pensar "ela está falando comigo". CTA ideal: comentário.',
+  autoridade: 'Autoridade: gera confiança e posicionamento. CTA ideal: salvar ou refletir.',
+  desejo: 'Desejo: desperta vontade de transformação. CTA ideal: direct, link ou conversa.'
+};
+const stratLabels = { conexao: 'Conexão', autoridade: 'Autoridade', desejo: 'Desejo' };
+const stratStyles = {
+  conexao: 'background:#E8F4ED;color:#1A5C32',
+  autoridade: 'background:#EEF2FB;color:#1A3A7A',
+  desejo: 'background:#FDF3E8;color:#7A3D0A'
+};
+const ctaMap = {
+  conexao: 'Convide para comentar — ex: "Já passou por isso? Comenta aqui embaixo."',
+  autoridade: 'Convide para salvar — ex: "Salva esse post pra relembrar quando precisar."',
+  desejo: 'Convide para agir — ex: "Me manda uma mensagem e vamos conversar."'
+};
+
+function switchTab(t) {
+  document.querySelectorAll('.tab').forEach((el, i) => el.classList.toggle('active', ['criar','ideias'][i] === t));
+  document.getElementById('panel-criar').classList.toggle('active', t === 'criar');
+  document.getElementById('panel-ideias').classList.toggle('active', t === 'ideias');
+}
+
+function selectStrat(s) {
+  estratAtual = s;
+  ['con','aut','des'].forEach(k => document.getElementById('p-'+k).classList.remove('selected'));
+  const map = { conexao:'con', autoridade:'aut', desejo:'des' };
+  document.getElementById('p-'+map[s]).classList.add('selected');
+  document.getElementById('strat-hint').textContent = hints[s];
+}
+
+async function callAPI(prompt) {
+  const res = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      model: 'claude-sonnet-4-20250514',
+      max_tokens: 1000,
+      messages: [{ role: 'user', content: prompt }]
+    })
+  });
+  const data = await res.json();
+  const text = data.content.map(i => i.text || '').join('');
+  return JSON.parse(text.replace(/```json|```/g, '').trim());
+}
+
+function buildPrompt(tema, nicho, estrategia, extra) {
+  return `Você cria carrosséis para Instagram usando o Método CAD (Conexão, Autoridade, Desejo).
+
+ESTRUTURA (use quantos slides forem necessários):
+- Slide 1 — Capa: título impactante, sem corpo. Faz parar o scroll.
+- Slide 2 — Aquecimento: valida a dor ou cria proximidade. Só corpo.
+- Slides intermediários — Desenvolvimento: começo, conflito, transformação. Uma ideia por slide.
+- Último slide — CTA: ${ctaMap[estrategia]}
+
+REGRAS: storytelling estratégico, tom humano, frases curtas, sem promessas milagrosas.
+Estratégia: ${stratLabels[estrategia]}
+Tema: ${tema}
+Nicho: ${nicho || 'não informado'}
+Contexto extra: ${extra || 'nenhum'}
+
+Responda APENAS com JSON válido:
+{"slides":[{"nome":"Capa","titulo":"texto","corpo":""},{"nome":"Aquecimento","titulo":"","corpo":"texto"},...]}`;
+}
+
+function renderSlides(containerId, tagId, slides, estrategia) {
+  document.getElementById(tagId).innerHTML = `<span class="strat-tag" style="${stratStyles[estrategia]}">Estratégia: ${stratLabels[estrategia]}</span>`;
+  const c = document.getElementById(containerId);
+  c.innerHTML = '';
+  slides.forEach((s, i) => {
+    const div = document.createElement('div');
+    div.className = 'slide-card';
+    div.style.animationDelay = (i * 0.05) + 's';
+    div.innerHTML = `<div class="slide-num">Slide ${i+1} — ${s.nome}</div>${s.titulo ? `<div class="slide-title">${s.titulo}</div>` : ''}${s.corpo ? `<div class="slide-body">${s.corpo}</div>` : ''}`;
+    c.appendChild(div);
+  });
+}
+
+async function gerarCarrossel() {
+  const tema = document.getElementById('tema').value.trim();
+  const nicho = document.getElementById('nicho').value.trim();
+  const extra = document.getElementById('extra').value.trim();
+  if (!tema) { alert('Escreve o tema ou ideia!'); return; }
+  if (!estratAtual) { alert('Escolhe a estratégia!'); return; }
+  document.getElementById('btn-gerar').disabled = true;
+  document.getElementById('result-criar').style.display = 'none';
+  document.getElementById('load-criar').style.display = 'block';
+  try {
+    const parsed = await callAPI(buildPrompt(tema, nicho, estratAtual, extra));
+    document.getElementById('load-criar').style.display = 'none';
+    document.getElementById('result-criar').style.display = 'block';
+    renderSlides('slides-criar', 'tag-criar', parsed.slides, estratAtual);
+  } catch(e) {
+    document.getElementById('load-criar').style.display = 'none';
+    alert('Algo deu errado. Tente novamente.');
+  }
+  document.getElementById('btn-gerar').disabled = false;
+}
+
+async function buscarIdeias() {
+  const nicho = document.getElementById('nicho-ideias').value.trim();
+  const tema = document.getElementById('tema-ideias').value.trim();
+  if (!nicho) { alert('Preenche o nicho!'); return; }
+  document.getElementById('btn-ideias').disabled = true;
+  document.getElementById('result-ideias').style.display = 'none';
+  document.getElementById('result-carrossel-ideia').style.display = 'none';
+  document.getElementById('load-ideias').style.display = 'block';
+  try {
+    const parsed = await callAPI(`Gere 5 ideias de carrossel para Instagram usando o Método CAD para:
+Nicho: ${nicho}
+Tema: ${tema || 'variado'}
+Responda APENAS com JSON: {"ideias":[{"estrategia":"Conexão","titulo":"título da capa","descricao":"ângulo em 1-2 frases"}]}`);
+    document.getElementById('load-ideias').style.display = 'none';
+    document.getElementById('result-ideias').style.display = 'block';
+    const lista = document.getElementById('lista-ideias');
+    lista.innerHTML = '';
+    parsed.ideias.forEach(ideia => {
+      const sk = ideia.estrategia.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+      const sm = { conexao: stratStyles.conexao, autoridade: stratStyles.autoridade, desejo: stratStyles.desejo };
+      const div = document.createElement('div');
+      div.className = 'idea-card';
+      div.innerHTML = `<span class="idea-strat" style="${sm[sk]||sm.conexao}">${ideia.estrategia}</span><div class="idea-title">${ideia.titulo}</div><div class="idea-desc">${ideia.descricao}</div>`;
+      div.onclick = () => {
+        document.querySelectorAll('.idea-card').forEach(c => c.classList.remove('selected'));
+        div.classList.add('selected');
+        ideiaAtual = ideia;
+        estratIdeia = sk === 'conexao' ? 'conexao' : sk === 'autoridade' ? 'autoridade' : 'desejo';
+        document.getElementById('btn-usar').style.display = 'flex';
+      };
+      lista.appendChild(div);
+    });
+  } catch(e) {
+    document.getElementById('load-ideias').style.display = 'none';
+    alert('Algo deu errado. Tente novamente.');
+  }
+  document.getElementById('btn-ideias').disabled = false;
+}
+
+async function usarIdeia() {
+  if (!ideiaAtual) return;
+  const nicho = document.getElementById('nicho-ideias').value.trim();
+  document.getElementById('btn-usar').disabled = true;
+  document.getElementById('result-carrossel-ideia').style.display = 'none';
+  document.getElementById('load-carrossel-ideia').style.display = 'block';
+  try {
+    const parsed = await callAPI(buildPrompt(ideiaAtual.titulo + ' — ' + ideiaAtual.descricao, nicho, estratIdeia, ''));
+    document.getElementById('load-carrossel-ideia').style.display = 'none';
+    document.getElementById('result-carrossel-ideia').style.display = 'block';
+    renderSlides('slides-ideia', 'tag-ideia', parsed.slides, estratIdeia);
+  } catch(e) {
+    document.getElementById('load-carrossel-ideia').style.display = 'none';
+    alert('Algo deu errado. Tente novamente.');
+  }
+  document.getElementById('btn-usar').disabled = false;
+}
+
+function copiar(containerId, btn) {
+  const slides = document.querySelectorAll('#' + containerId + ' .slide-card');
+  let txt = '';
+  slides.forEach(s => {
+    const num = s.querySelector('.slide-num')?.textContent || '';
+    const title = s.querySelector('.slide-title')?.textContent || '';
+    const body = s.querySelector('.slide-body')?.textContent || '';
+    txt += num + '\n' + (title ? title + '\n' : '') + (body ? body + '\n' : '') + '\n';
+  });
+  navigator.clipboard.writeText(txt.trim()).then(() => {
+    btn.textContent = 'Copiado!';
+    setTimeout(() => btn.textContent = 'Copiar todos os slides', 2000);
+  });
+}
+
+function resetCriar() {
+  document.getElementById('tema').value = '';
+  document.getElementById('nicho').value = '';
+  document.getElementById('extra').value = '';
+  document.getElementById('result-criar').style.display = 'none';
+  estratAtual = '';
+  ['con','aut','des'].forEach(k => document.getElementById('p-'+k).classList.remove('selected'));
+  document.getElementById('strat-hint').textContent = 'Escolha a intenção do carrossel antes de escrever o tema.';
+}
+
+function resetIdeias() {
+  document.getElementById('nicho-ideias').value = '';
+  document.getElementById('tema-ideias').value = '';
+  document.getElementById('result-ideias').style.display = 'none';
+  document.getElementById('result-carrossel-ideia').style.display = 'none';
+  document.getElementById('btn-usar').style.display = 'none';
+  ideiaAtual = null;
+}
+</script>
+</body>
+</html>
